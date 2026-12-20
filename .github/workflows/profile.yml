@@ -1,0 +1,26 @@
+name: Organization profile
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "30 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify the project directory and organization logo
+        run: |
+          set -eu
+          for repo in client server deploy media-node tiscord-music-bot docs tiscordrust.github.io; do
+            grep -Fq "(https://github.com/TiscordRust/$repo)" profile/README.md
+            curl -fsSL --retry 2 "https://github.com/TiscordRust/$repo" -o /dev/null
+          done
+          curl -fsSL --retry 2 https://raw.githubusercontent.com/TiscordRust/client/main/apps/ui/public/icon-512.png -o /dev/null
